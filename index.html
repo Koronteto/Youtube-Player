@@ -41,16 +41,16 @@
         <h2>Youtube Player</h2>
         <p>※注：<b>Google以外で動画を検索！</b>　例：<a href="http://ecosia.com/" target="_blank" rel="noopener noreferrer" class="ecosiaLink">Ecosiaで検索</a></p>
         <div class="inputBack">
-            <div class="inputFlex">
+            <form class="inputFlex" id="byUrl">
                 <label for="IN_URL">動画URL</label>
                 <input type="text" placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx" id="IN_URL" class="input">
-                <button type="button" id="byUrlButton" class="button">OK</button>
-            </div>
-            <div class="inputFlex">
+                <button id="byUrlButton" class="button">OK</button>
+            </form>
+            <form class="inputFlex" id="byId">
                 <label for="IN_ID">動画ID</label>
                 <input type="text" placeholder="xxxxxxxxxxx" id="IN_ID" class="input">
-                <button type="button" class="button" id="byIdButton">OK</button>
-            </div>
+                <button class="button" id="byIdButton">OK</button>
+            </form>
             <details>
                 <summary>詳細</summary>
                     <div class="rangeFlex">
@@ -90,7 +90,7 @@
                     clearTimeout(timer);
                     timer = setTimeout(() => {fn.apply(this, args);}, delay);
                 }
-            }
+            };
             function inputClear() {IN_ID.value = ''; IN_URL.value = '';};
             function cautionInput() {alert("入力が正しくありません")};
             function setSizeValue() {
@@ -101,19 +101,19 @@
                 SCREEN.src = `https://www.youtube.com/embed/${videoId}?start=${s}&end=${e}`;
                 inputClear();
             }
-            function byId() {
+            function byId(event) {
+                event.preventDefault();
                 if (IN_ID.value) {
                     openUseId(IN_ID.value,START_TIME.value,END_TIME.value);
-                }
-                else {cautionInput();}
+                } else {cautionInput();}
             }
-            function byUrl() {
+            function byUrl(event) {
+                event.preventDefault();
                 if (IN_URL.value) {
                     let getId = IN_URL.value.split("?v=")[1];
                     getId = getId.split("&")[0];
                     openUseId(getId,START_TIME.value,END_TIME.value);
-                }
-                else {cautionInput();}
+                } else {cautionInput();}
             }
             function changeSize() {
                 SCREEN.width = document.getElementById("widthValue").value;
@@ -122,7 +122,6 @@
             }
             function setScreenSize() {
                 if (!URLPARAMS.get("v") && !URLPARAMS.get("vurl")) {
-                    alert();
                     const widthRange = document.getElementById("widthValue");
                     const heightRange = document.getElementById("heightValue");
                     let windowHeight = Math.round(window.innerHeight * 0.3);
@@ -133,18 +132,11 @@
                     heightRange.max = window.innerHeight * 0.9;
                     changeSize();
                     setSizeValue();
+                } else {
+                    fullscreened();
                 }
             }
-            setScreenSize();
-            if (URLPARAMS.get("v")) {
-                openUseId(URLPARAMS.get("v"),URLPARAMS.get("s"),URLPARAMS.get("e"));
-            }
-            else if (URLPARAMS.get("vurl")) {
-                let getId = URLPARAMS.get("vurl").split("?v=")[1];
-                getId = getId.split("&")[0];
-                openUseId(getId,URLPARAMS.get("s"),URLPARAMS.get("e"));
-            }
-            if (URLPARAMS.get("v") || URLPARAMS.get("vurl")) {
+            function fullscreened() {
                 SCREEN.classList.add("fullscreened");
                 const widthRange = document.getElementById("widthValue");
                 const heightRange = document.getElementById("heightValue");
@@ -154,12 +146,21 @@
                 heightRange.value = window.innerHeight;
                 changeSize();
             }
-            document.getElementById("byUrlButton").addEventListener("click", byUrl);
-            document.getElementById("byIdButton").addEventListener("click", byId);
+            setScreenSize();
+            document.getElementById("byUrl").addEventListener("submit", byUrl);
+            document.getElementById("byId").addEventListener("submit", byId);
             document.getElementById("widthValue").addEventListener("input", changeSize);
             document.getElementById("heightValue").addEventListener("input", changeSize);
             document.getElementById("resetScreenSize").addEventListener("click", setScreenSize);
             window.addEventListener("resize", debounce(setScreenSize, 100));
+            if (URLPARAMS.get("v")) {
+                openUseId(URLPARAMS.get("v"),URLPARAMS.get("s"),URLPARAMS.get("e"));
+            } else if (URLPARAMS.get("vurl")) {
+                let getId = URLPARAMS.get("vurl").split("?v=")[1];
+                getId = getId.split("&")[0];
+                openUseId(getId,URLPARAMS.get("s"),URLPARAMS.get("e"));
+            }
+            if (URLPARAMS.get("v") || URLPARAMS.get("vurl")) {fullscreened()}
         </script>
     </body>
 </html>
